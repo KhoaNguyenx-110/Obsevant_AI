@@ -11,7 +11,8 @@ from collections import Counter
 import httpx
 
 count = int(sys.argv[1]) if len(sys.argv) > 1 else 20
-base_url = sys.argv[2] if len(sys.argv) > 2 else "http://localhost:8001"
+# 127.0.0.1 thay vì localhost: trên Windows "localhost" thử IPv6 trước -> chậm thêm ~2s mỗi request
+base_url = sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:8001"
 
 # Phần lớn gọi /products; thỉnh thoảng gọi id không tồn tại để có lỗi 404 "bình thường"
 paths = ["/products"] * 6 + ["/products/1", "/products/3", "/products/99", "/health"]

@@ -1,0 +1,4 @@
+# Thư viện cho máy phát triển: thư viện chạy app + công cụ test (KHÔNG cài vào Docker image)
+# Cài: .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+-r requirements.txt
+pytest

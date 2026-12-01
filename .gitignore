@@ -3,6 +3,10 @@
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 
-# Environment
+# Log do target app sinh ra khi chạy
+logs/
+
+# Environment (bí mật — KHÔNG commit). .env.example thì được commit.
 .env

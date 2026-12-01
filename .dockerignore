@@ -1,0 +1,18 @@
+# Không đưa vào build context / image
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.vscode/
+
+# Bí mật và dữ liệu lúc chạy
+.env
+logs/
+
+# Không cần trong image
+tests/
+docs/
+scripts/
+hello_llm.py

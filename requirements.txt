@@ -1,0 +1,17 @@
+# Thư viện CHẠY app (được cài vào Docker image)
+
+# Web API
+fastapi
+uvicorn[standard]
+
+# Gọi LLM qua API chuẩn Chat Completions (dùng được cho cả Ollama /v1 và provider)
+openai
+
+# Đọc file .env
+python-dotenv
+
+# /metrics cho Prometheus
+prometheus-client
+
+# HTTP client: tool của agent gọi target app (và TestClient khi test)
+httpx

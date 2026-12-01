@@ -1,0 +1,61 @@
+# ObservantAI v1: 2 service + Ollama chạy trên Windows (ngoài Docker).
+#
+#   docker compose up --build -d     build + chạy nền
+#   docker compose ps                xem trạng thái (healthy?)
+#   docker compose logs -f agent     xem log JSON của agent
+#   docker compose down              dừng + xóa container (volume log vẫn giữ)
+#
+# Cổng chỉ mở ở 127.0.0.1: chỉ máy này truy cập được, KHÔNG lộ ra mạng LAN/Internet.
+
+services:
+  target:
+    build:
+      context: .
+      dockerfile: target_app/Dockerfile
+    environment:
+      TARGET_LOG_PATH: /app/logs/target.log
+    volumes:
+      - target-logs:/app/logs # target GHI log vào volume
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      # Image slim không có curl -> dùng chính Python để gọi /health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    env_file:
+      - path: .env # LLM_MODEL, MAX_STEPS, LLM_TIMEOUT_SECONDS...
+        required: false
+    environment:
+      # Ghi đè các giá trị chỉ đúng khi chạy trên Windows:
+      # trong container, 127.0.0.1 là CHÍNH container -> phải dùng host.docker.internal để tới Ollama
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+      # Trong mạng của Compose, gọi service khác bằng TÊN service
+      TARGET_URL: http://target:8001
+      TARGET_LOG_PATH: /app/target_logs/target.log
+      AGENT_LOG_PATH: /app/logs/agent.log
+    volumes:
+      - target-logs:/app/target_logs:ro # agent chỉ ĐỌC log của target (:ro = read-only)
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # Docker Desktop có sẵn; dòng này để chạy được cả trên Linux
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      target:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  target-logs: # volume có tên: dữ liệu còn lại sau `docker compose down`

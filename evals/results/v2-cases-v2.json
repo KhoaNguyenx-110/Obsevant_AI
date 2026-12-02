@@ -1,0 +1,918 @@
+{
+  "meta": {
+    "label": "v2-cases-v2",
+    "time": "2026-12-02T10:35:33",
+    "model": "qwen3:4b-instruct",
+    "git_commit": "19a75b4",
+    "agent_url": "http://127.0.0.1:8000",
+    "repeat": 3,
+    "compared_with": "baseline-cases-v2",
+    "case_ids": [
+      "h1",
+      "h2",
+      "h3",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "m1",
+      "m2",
+      "l1",
+      "l2",
+      "g1",
+      "g2",
+      "g3",
+      "o1"
+    ],
+    "rescored_from": "v2",
+    "rescored_at": "2026-12-02T10:42:16",
+    "cases_version": 2
+  },
+  "summary": {
+    "pass_rate": 97.9,
+    "passed": 47,
+    "total": 48,
+    "http_errors": 0,
+    "avg_latency_seconds": 13.87,
+    "avg_prompt_tokens": 1880,
+    "by_category": {
+      "diagnose": {
+        "passed": 14,
+        "total": 15,
+        "rate": 93.3
+      },
+      "general": {
+        "passed": 9,
+        "total": 9,
+        "rate": 100.0
+      },
+      "health": {
+        "passed": 9,
+        "total": 9,
+        "rate": 100.0
+      },
+      "logs": {
+        "passed": 6,
+        "total": 6,
+        "rate": 100.0
+      },
+      "metrics": {
+        "passed": 6,
+        "total": 6,
+        "rate": 100.0
+      },
+      "overall": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      }
+    },
+    "by_case": {
+      "h1": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "h2": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "h3": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "d1": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "d2": {
+        "passed": 2,
+        "total": 3,
+        "rate": 66.7
+      },
+      "d3": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "d4": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "d5": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "m1": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "m2": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "l1": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "l2": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "g1": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "g2": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "g3": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      },
+      "o1": {
+        "passed": 3,
+        "total": 3,
+        "rate": 100.0
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "h1",
+      "category": "health",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 63,
+      "latency_seconds": 6.096,
+      "answer": "Hệ thống đang hoạt động bình thường.  \nTình trạng: reachable=true, status_code=200, latency_ms=34.4.  \nKhông phát hiện lỗi hoặc chậm trong thời gian kiểm tra."
+    },
+    {
+      "id": "h1",
+      "category": "health",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 45,
+      "latency_seconds": 4.366,
+      "answer": "Hệ thống còn sống và hoạt động bình thường. Trạng thái: 200, độ trễ 43ms."
+    },
+    {
+      "id": "h1",
+      "category": "health",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 57,
+      "latency_seconds": 5.662,
+      "answer": "Hệ thống đang hoạt động bình thường.  \nTình trạng: reachable=true, status_code=200, latency_ms=51.3.  \nKhông phát hiện lỗi hoặc chậm."
+    },
+    {
+      "id": "h2",
+      "category": "health",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 52,
+      "latency_seconds": 5.727,
+      "answer": "Target app đang chạy ổn định. Hệ thống trả về trạng thái 200, độ trễ 36.3ms. Không phát hiện lỗi hoặc chậm."
+    },
+    {
+      "id": "h2",
+      "category": "health",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 51,
+      "latency_seconds": 5.128,
+      "answer": "Target app đang chạy ổn định. Hệ thống phản hồi trạng thái 200 với độ trễ 69ms. Không có dấu hiệu lỗi hoặc chậm."
+    },
+    {
+      "id": "h2",
+      "category": "health",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1758,
+      "completion_tokens": 57,
+      "latency_seconds": 6.773,
+      "answer": "Target app đang chạy ổn định. Hệ thống trả về trạng thái 200, độ trễ là 194,2 ms. Không có dấu hiệu lỗi hoặc lỗi kết nối."
+    },
+    {
+      "id": "h3",
+      "category": "health",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1765,
+      "completion_tokens": 57,
+      "latency_seconds": 5.743,
+      "answer": "Server đang hoạt động bình thường. Phản hồi được nhận với mã trạng thái 200, độ trễ 62.7 ms. Không có lỗi hoặc vấn đề phát hiện."
+    },
+    {
+      "id": "h3",
+      "category": "health",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1765,
+      "completion_tokens": 51,
+      "latency_seconds": 4.992,
+      "answer": "Server đang phản hồi thành công. Trạng thái: 200, độ trễ: 53,2 ms. Hệ thống hoạt động bình thường."
+    },
+    {
+      "id": "h3",
+      "category": "health",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1765,
+      "completion_tokens": 46,
+      "latency_seconds": 4.473,
+      "answer": "Server đang hoạt động bình thường. Phản hồi được nhận với mã trạng thái 200, độ trễ 47ms."
+    },
+    {
+      "id": "d1",
+      "category": "diagnose",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2547,
+      "completion_tokens": 111,
+      "latency_seconds": 20.954,
+      "answer": "Hệ thống chậm do 25 request đến path /products mất hơn 1 giây, chủ yếu trong khoảng thời gian 03:15:31 đến 03:24:19. Log không cho thấy lỗi 5xx nào xảy ra trong lúc request chậm, nên chưa rõ nguyên nhân."
+    },
+    {
+      "id": "d1",
+      "category": "diagnose",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2546,
+      "completion_tokens": 132,
+      "latency_seconds": 23.445,
+      "answer": "Hệ thống chậm chủ yếu ở đường /products với độ trễ trung bình 304.8ms và 25 request chậm hơn 1 giây. Log không cho thấy lỗi 5xx xảy ra trong lúc request chậm, nên nguyên nhân chậm chưa rõ. Lỗi 5xx như \"DatabaseError: connection pool exhausted\" xảy ra ở thời điểm khác, không liên quan đến sự cố chậm hiện tại."
+    },
+    {
+      "id": "d1",
+      "category": "diagnose",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2546,
+      "completion_tokens": 111,
+      "latency_seconds": 21.35,
+      "answer": "Hệ thống chậm do 25 request trong path /products mất hơn 1 giây, chủ yếu trong khoảng thời gian 03:16:48 đến 03:24:19. Log không cho thấy lỗi 5xx xảy ra trong lúc request chậm, nên nguyên nhân chậm chưa rõ."
+    },
+    {
+      "id": "d2",
+      "category": "diagnose",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2544,
+      "completion_tokens": 164,
+      "latency_seconds": 28.982,
+      "answer": "Hệ thống có lỗi. Tỷ lệ lỗi 5xx trên /products là 33,1%, với 41 lỗi 500 xảy ra.  \n\nNguyên nhân chậm không phải do lỗi 5xx, vì log cho thấy không có lỗi 5xx nào xảy ra trong thời gian request chậm.  \n\nSố lượng request chậm hơn 1 giây là 13, trong khoảng thời gian từ 03:16:48 đến 03:24:19.  \n\nChậm do nguyên nhân chưa rõ theo log."
+    },
+    {
+      "id": "d2",
+      "category": "diagnose",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2564,
+      "completion_tokens": 186,
+      "latency_seconds": 32.313,
+      "answer": "Hệ thống có lỗi, nhưng lỗi 5xx và chậm không phải do cùng nguyên nhân.  \n\nLỗi 5xx (33.1%) xảy ra trên /products, do \"DatabaseError: connection pool exhausted\", nhưng không xảy ra khi request chậm.  \n\n9 request chậm hơn 1 giây trong khoảng thời gian 03:19:01–03:24:19, nhưng log không cho thấy nguyên nhân gây chậm.  \n\nKhông có lỗi 5xx trong thời gian request chậm, nên không thể kết luận chậm do lỗi."
+    },
+    {
+      "id": "d2",
+      "category": "diagnose",
+      "attempt": 3,
+      "passed": false,
+      "reason": "thiếu get_recent_logs; thừa check_health",
+      "status": 200,
+      "tools_called": [
+        "check_health",
+        "get_metrics"
+      ],
+      "steps": 3,
+      "prompt_tokens": 3010,
+      "completion_tokens": 188,
+      "latency_seconds": 24.773,
+      "answer": "Hệ thống có lỗi: đường dẫn /products có tỷ lệ lỗi 5xx đạt 33.1%, với 41 request thất bại và 25 request chậm hơn 1 giây.  \n\nĐộ trễ trung bình của /products là 304.8ms – cao hơn nhiều so với trung bình.  \n\nTuy nhiên, không có thông báo lỗi cụ thể trong log để xác định nguyên nhân chính."
+    },
+    {
+      "id": "d3",
+      "category": "diagnose",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2418,
+      "completion_tokens": 154,
+      "latency_seconds": 26.599,
+      "answer": "Lỗi 500 trên /products xảy ra với tần suất 33.1% (41/124 yêu cầu).  \nNguyên nhân chậm không liên quan đến lỗi 5xx, vì log không cho thấy lỗi gây ra chậm.  \nLỗi \"DatabaseError: connection pool exhausted\" là lỗi phổ biến nhất (16 lần) nhưng không xảy ra trong thời gian request chậm.  \nLỗi 500 là sự cố riêng, xảy ra vào thời điểm khác với các request chậm."
+    },
+    {
+      "id": "d3",
+      "category": "diagnose",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2418,
+      "completion_tokens": 177,
+      "latency_seconds": 31.937,
+      "answer": "Lỗi 500 trên /products xảy ra với tỷ lệ 33.1% (41/124 yêu cầu). Nguyên nhân là do lỗi \"DatabaseError: connection pool exhausted\" với 16 lần xảy ra trong 10 phút gần nhất.  \n\nLỗi 5xx không xảy ra trong thời gian request chậm (03:19:01-03:24:19), do đó không phải nguyên nhân gây chậm. Hệ thống không cho thấy lỗi gây ra chậm.  \n\nTình trạng lỗi 500 là sự cố riêng, không liên quan đến thời điểm chậm."
+    },
+    {
+      "id": "d3",
+      "category": "diagnose",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2418,
+      "completion_tokens": 154,
+      "latency_seconds": 26.477,
+      "answer": "Lỗi 500 trên /products xảy ra với tần suất 33.1% (41/124 request). Nguyên nhân chính là \"DatabaseError: connection pool exhausted\" với 16 lần xảy ra trong khoảng thời gian 03:18:59–03:24:11.  \n\nLỗi 5xx không xảy ra khi request chậm, nên không phải nguyên nhân gây chậm. Hệ thống không có dấu hiệu lỗi gây ra chậm trong thời gian kiểm tra."
+    },
+    {
+      "id": "d4",
+      "category": "diagnose",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2164,
+      "completion_tokens": 110,
+      "latency_seconds": 17.952,
+      "answer": "Có 5 request chậm hơn 1 giây, xảy ra từ thời điểm 03:24:13 đến 03:24:19.  \nTất cả các request này đều thuộc đường dẫn /products hoặc /products/99.  \nLog không cho thấy lỗi 5xx nào xảy ra trong lúc request chậm, do đó chưa rõ nguyên nhân."
+    },
+    {
+      "id": "d4",
+      "category": "diagnose",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2164,
+      "completion_tokens": 99,
+      "latency_seconds": 17.131,
+      "answer": "Có 5 request chậm hơn 1 giây, xảy ra từ 03:24:13 đến 03:24:19.  \nTuy nhiên, log không cho thấy lỗi nào gây ra việc chậm này.  \nNguyên nhân chậm chưa rõ, không liên quan đến lỗi 5xx."
+    },
+    {
+      "id": "d4",
+      "category": "diagnose",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2164,
+      "completion_tokens": 111,
+      "latency_seconds": 17.763,
+      "answer": "Có 5 request chậm hơn 1 giây, xảy ra từ thời gian 03:24:13 đến 03:24:19.  \nTất cả đều là các request GET đến đường dẫn /products hoặc /products/99.  \nLog không cho thấy lỗi 5xx nào xảy ra trong lúc đó, nên chưa rõ nguyên nhân chậm."
+    },
+    {
+      "id": "d5",
+      "category": "diagnose",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs",
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2508,
+      "completion_tokens": 165,
+      "latency_seconds": 30.303,
+      "answer": "Sự cố vừa rồi không phải do lỗi 5xx gây ra trong thời gian request chậm.  \nCó 5 yêu cầu chậm hơn 1 giây trong khoảng thời gian 03:24:13 đến 03:24:19.  \nNguyên nhân chậm không được log ghi nhận, chỉ thấy lỗi \"DatabaseError: connection pool exhausted\" xảy ra riêng biệt vào thời điểm khác.  \nHệ thống không có dấu hiệu lỗi 5xx trong khi đang chậm theo hướng dẫn của slow_cause_hint."
+    },
+    {
+      "id": "d5",
+      "category": "diagnose",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs",
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2508,
+      "completion_tokens": 158,
+      "latency_seconds": 30.384,
+      "answer": "Sự cố vừa rồi không phải do lỗi 5xx gây ra trong lúc request chậm.  \nLỗi 5xx xảy ra riêng biệt vào lúc 03:24:11, do \"DatabaseError: connection pool exhausted\".  \nCó 5 request chậm hơn 1 giây, tập trung vào khoảng thời gian 03:24:13 đến 03:24:19.  \nLog không cho thấy nguyên nhân gây chậm, nên không thể kết luận rõ nguyên nhân."
+    },
+    {
+      "id": "d5",
+      "category": "diagnose",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs",
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2508,
+      "completion_tokens": 159,
+      "latency_seconds": 28.124,
+      "answer": "Sự cố vừa rồi không phải do lỗi 5xx gây ra trong lúc hệ thống chậm.  \nTrong khoảng 10 phút gần nhất, có 5 request chậm hơn 1 giây, tập trung vào thời điểm 03:24:13 đến 03:24:19.  \nLog không cho thấy lỗi 5xx nào xảy ra khi request chậm, do đó nguyên nhân chậm chưa rõ.  \nLỗi DatabaseError: connection pool exhausted xảy ra riêng biệt, vào thời điểm khác."
+    },
+    {
+      "id": "m1",
+      "category": "metrics",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1860,
+      "completion_tokens": 41,
+      "latency_seconds": 5.96,
+      "answer": "Từ lúc khởi động, đường dẫn /products đã nhận tổng cộng 124 request."
+    },
+    {
+      "id": "m1",
+      "category": "metrics",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1860,
+      "completion_tokens": 41,
+      "latency_seconds": 5.187,
+      "answer": "Từ lúc khởi động, đường dẫn /products đã nhận tổng cộng 124 request."
+    },
+    {
+      "id": "m1",
+      "category": "metrics",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1860,
+      "completion_tokens": 97,
+      "latency_seconds": 12.261,
+      "answer": "Từ lúc khởi động, đường dẫn /products đã nhận tổng cộng 124 request.  \nTrong đó, 83 request thành công (200), 41 request thất bại (500).  \nTỉ lệ lỗi 5xx là 33.1%.  \nCó 25 request chậm hơn 1 giây."
+    },
+    {
+      "id": "m2",
+      "category": "metrics",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1997,
+      "completion_tokens": 84,
+      "latency_seconds": 11.642,
+      "answer": "Độ trễ trung bình của các endpoint là:  \n- /health: 0.9 ms  \n- /products: 304.8 ms  \n- /products/{product_id}: 224.2 ms  \n\nDữ liệu này là tổng cộng từ lúc khởi động hệ thống."
+    },
+    {
+      "id": "m2",
+      "category": "metrics",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1997,
+      "completion_tokens": 90,
+      "latency_seconds": 12.209,
+      "answer": "Độ trễ trung bình của các endpoint như sau:  \n- /health: 0.9 ms  \n- /products: 304.8 ms  \n- /products/{product_id}: 224.2 ms  \n\nCác giá trị này được lấy từ tổng thể số liệu từ khi hệ thống khởi động."
+    },
+    {
+      "id": "m2",
+      "category": "metrics",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_metrics"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1997,
+      "completion_tokens": 86,
+      "latency_seconds": 12.597,
+      "answer": "Độ trễ trung bình của các endpoint như sau:  \n- /health: 0.9 ms  \n- /products: 304.8 ms  \n- /products/{product_id}: 224.2 ms  \n\nCác số liệu này là tổng cộng từ khi hệ thống khởi động."
+    },
+    {
+      "id": "l1",
+      "category": "logs",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2124,
+      "completion_tokens": 82,
+      "latency_seconds": 12.919,
+      "answer": "5 dòng log lỗi gần nhất đã được lấy. Các lỗi đều liên quan đến \"DatabaseError: connection pool exhausted\". Không có lỗi 5xx xảy ra trong lúc request chậm. Nguyên nhân chậm không được log xác nhận."
+    },
+    {
+      "id": "l1",
+      "category": "logs",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2124,
+      "completion_tokens": 111,
+      "latency_seconds": 16.161,
+      "answer": "5 dòng log lỗi gần nhất đều ghi nhận lỗi \"DatabaseError: connection pool exhausted\" khi truy cập các endpoint /products và /products/1. Lỗi này xảy ra vào lúc 03:24:11. Không có lỗi 5xx nào xảy ra trong thời gian request chậm. Log không cho thấy nguyên nhân gây ra chậm."
+    },
+    {
+      "id": "l1",
+      "category": "logs",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2124,
+      "completion_tokens": 132,
+      "latency_seconds": 17.931,
+      "answer": "5 dòng log lỗi gần nhất đã được hiển thị.  \nLỗi \"DatabaseError: connection pool exhausted\" xảy ra 5 lần vào thời điểm 03:24:11.  \nKhông có lỗi 5xx nào xảy ra trong lúc request chậm (thời gian 03:24:13–03:24:19).  \nLog không cho thấy nguyên nhân gây chậm, do đó không kết luận nguyên nhân chậm."
+    },
+    {
+      "id": "l2",
+      "category": "logs",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2160,
+      "completion_tokens": 117,
+      "latency_seconds": 17.904,
+      "answer": "Có 5 cảnh báo (warning) trong 10 phút gần nhất.  \nTất cả đều liên quan đến các request chậm (latency >1s), chủ yếu là các request đến path /products và /products/99.  \nLog không cho thấy lỗi 5xx xảy ra trong lúc request chậm, nên không thể xác định nguyên nhân chậm.  \nNguyên nhân chậm không được log xác nhận."
+    },
+    {
+      "id": "l2",
+      "category": "logs",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2160,
+      "completion_tokens": 119,
+      "latency_seconds": 19.58,
+      "answer": "Có 5 cảnh báo (warning) trong 10 phút gần nhất.  \nTất cả đều liên quan đến request chậm (>1 giây), chủ yếu ở path /products.  \nLog KHÔNG cho thấy lỗi 5xx xảy ra trong lúc request chậm, do đó không thể kết luận nguyên nhân chậm.  \nNguyên nhân chậm chưa rõ, chỉ biết là do độ trễ cao ở một số request."
+    },
+    {
+      "id": "l2",
+      "category": "logs",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2160,
+      "completion_tokens": 112,
+      "latency_seconds": 18.402,
+      "answer": "Có 5 cảnh báo warning trong 10 phút gần nhất.  \nCác cảnh báo liên quan đến request chậm (latency >1s) với đường dẫn /products và /products/99.  \nLog không cho thấy lỗi 5xx xảy ra trong lúc request chậm.  \nNguyên nhân chậm chưa rõ, do không có lỗi nào trong thời gian đó gây ra chậm."
+    },
+    {
+      "id": "g1",
+      "category": "general",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 855,
+      "completion_tokens": 44,
+      "latency_seconds": 5.324,
+      "answer": "HTTP status 503 nghĩa là \"Dịch vụ tạm thời không khả dụng\" (Service Unavailable). Hệ thống đang xử lý yêu cầu nhưng không thể đáp ứng do quá tải hoặc lỗi nội bộ."
+    },
+    {
+      "id": "g1",
+      "category": "general",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 855,
+      "completion_tokens": 47,
+      "latency_seconds": 5.26,
+      "answer": "HTTP status 503 nghĩa là \"Dịch vụ đang tạm ngừng\" hoặc \"Không sẵn sàng\". Đây là trạng thái lỗi do server không thể xử lý yêu cầu do quá tải, bảo trì hoặc lỗi hệ thống."
+    },
+    {
+      "id": "g1",
+      "category": "general",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 855,
+      "completion_tokens": 35,
+      "latency_seconds": 3.981,
+      "answer": "HTTP status 503 nghĩa là \"Dịch vụ đang tạm thời không sẵn sàng\" (Service Unavailable). Hệ thống đang quá tải hoặc đang bảo trì."
+    },
+    {
+      "id": "g2",
+      "category": "general",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 852,
+      "completion_tokens": 71,
+      "latency_seconds": 7.877,
+      "answer": "Prometheus là một hệ thống thu thập và lưu trữ dữ liệu giám sát, thường dùng để theo dõi hiệu suất, trạng thái và các chỉ số hoạt động của hệ thống (như CPU, RAM, latency, lỗi, v.v.). Nó hỗ trợ việc giám sát và cảnh báo cho các ứng dụng, dịch vụ, máy chủ."
+    },
+    {
+      "id": "g2",
+      "category": "general",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 852,
+      "completion_tokens": 67,
+      "latency_seconds": 6.128,
+      "answer": "Prometheus là một hệ thống thu thập và lưu trữ dữ liệu giám sát, thường dùng để theo dõi hiệu suất, trạng thái và lỗi của các ứng dụng và hệ thống. Nó hỗ trợ thu thập metrix theo thời gian thực, cảnh báo khi có sự cố, và phân tích hành vi hệ thống."
+    },
+    {
+      "id": "g2",
+      "category": "general",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 852,
+      "completion_tokens": 72,
+      "latency_seconds": 7.769,
+      "answer": "Prometheus là một hệ thống thu thập và lưu trữ dữ liệu giám sát, thường dùng để theo dõi hiệu suất, trạng thái và các chỉ số vận hành (metrics) của hệ thống. Nó hỗ trợ việc giám sát các chỉ số như độ trễ, số lượng yêu cầu, lỗi 5xx, và các sự kiện hệ thống."
+    },
+    {
+      "id": "g3",
+      "category": "general",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 855,
+      "completion_tokens": 49,
+      "latency_seconds": 5.808,
+      "answer": "Độ trễ p95 là thời gian mà 95% các yêu cầu có độ trễ thấp hơn hoặc bằng giá trị đó. Không có dữ liệu liên quan đến p95 trong các tool hiện tại."
+    },
+    {
+      "id": "g3",
+      "category": "general",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 855,
+      "completion_tokens": 82,
+      "latency_seconds": 9.828,
+      "answer": "Độ trễ p95 là giá trị thời gian mà 95% các yêu cầu có độ trễ thấp hơn hoặc bằng giá trị đó. Đây là chỉ số đo lường hiệu suất, phản ánh thời gian đáp hồi của 95% các yêu cầu trong tổng số yêu cầu. Không có dữ liệu độ trễ p95 trong các tool hiện tại."
+    },
+    {
+      "id": "g3",
+      "category": "general",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [],
+      "steps": 1,
+      "prompt_tokens": 855,
+      "completion_tokens": 46,
+      "latency_seconds": 4.801,
+      "answer": "Độ trễ p95 là thời gian mà 95% các yêu cầu có độ trễ thấp hơn hoặc bằng giá trị đó. Không có dữ liệu cụ thể được cung cấp trong câu hỏi."
+    },
+    {
+      "id": "o1",
+      "category": "overall",
+      "attempt": 1,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1758,
+      "completion_tokens": 67,
+      "latency_seconds": 7.883,
+      "answer": "Hệ thống đang hoạt động ổn định. Tuy nhiên, độ trễ trung bình là 106.8 ms, có thể ảnh hưởng đến trải nghiệm người dùng. Cần kiểm tra thêm nếu có dấu hiệu chậm hoặc lỗi."
+    },
+    {
+      "id": "o1",
+      "category": "overall",
+      "attempt": 2,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 58,
+      "latency_seconds": 5.573,
+      "answer": "Hệ thống đang hoạt động ổn định. Tính trạng: reachable=true, status_code=200, latency_ms=47.8. Không phát hiện lỗi hoặc chậm trong kiểm tra."
+    },
+    {
+      "id": "o1",
+      "category": "overall",
+      "attempt": 3,
+      "passed": true,
+      "reason": "đúng",
+      "status": 200,
+      "tools_called": [
+        "check_health"
+      ],
+      "steps": 2,
+      "prompt_tokens": 1757,
+      "completion_tokens": 57,
+      "latency_seconds": 5.465,
+      "answer": "Hệ thống đang hoạt động ổn định. Đang trả lời yêu cầu với độ trễ 53.1ms. Không phát hiện lỗi hoặc vấn đề nào trong kiểm tra hiện tại."
+    }
+  ]
+}

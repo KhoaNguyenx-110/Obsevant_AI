@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -81,7 +82,8 @@ def test_get_recent_logs_summary_and_filter():
 
     result = run(tools.get_recent_logs(tools.GetRecentLogsArgs(level="error")))
 
-    summary = result["summary_last_200_lines"]
+    summary = result["summary"]
+    assert result["window"] == "200 dòng log cuối"
     assert summary["requests"] == 7  # 5 + 1 (500) + 1 (slow)
     assert summary["errors_5xx"] == 1
     assert summary["slow_requests_over_1s"] == 1
@@ -90,10 +92,94 @@ def test_get_recent_logs_summary_and_filter():
     assert result["lines"][0].startswith("04:00:01 error request_failed")
 
 
-def test_get_recent_logs_clamps_lines():
-    """Model xin 100 dòng -> bị kẹp về tối đa 30 (bảo vệ context 4096 token)."""
+def ago(seconds: float) -> str:
+    """Timestamp ISO (UTC) cách hiện tại `seconds` giây, cùng định dạng log của target app."""
+    return (datetime.now(timezone.utc) - timedelta(seconds=seconds)).isoformat(timespec="milliseconds")
+
+
+def test_get_recent_logs_minutes_drops_old_incident():
+    """Kịch bản 'lỗi cũ, chậm mới': lọc 10 phút thì lỗi DB 30 phút trước không còn trong tóm tắt."""
+    write_log(
+        [{"ts": ago(1800), "level": "error", "event": "request_failed", "error": "DatabaseError: x"},
+         {"ts": ago(1800), "level": "error", "event": "request", "status": 500},
+         {"ts": ago(60), "level": "warning", "event": "slow_request", "status": 200, "latency_ms": 1500},
+         {"ts": "not-a-time", "level": "info", "event": "request", "status": 200}]  # ts hỏng -> bị bỏ khi lọc
+    )
+
+    everything = run(tools.get_recent_logs(tools.GetRecentLogsArgs()))
+    recent = run(tools.get_recent_logs(tools.GetRecentLogsArgs(minutes=10)))
+
+    assert everything["summary"]["errors_5xx"] == 1  # không lọc: lỗi cũ vẫn bị tính
+    assert recent["window"] == "10 phút gần nhất"
+    assert recent["summary"]["errors_5xx"] == 0
+    assert recent["summary"]["top_errors"] == {}
+    assert recent["summary"]["slow_requests_over_1s"] == 1
+    assert recent["summary"]["requests"] == 1
+
+
+def test_get_recent_logs_errors_before_slowness_do_not_overlap():
+    """Kịch bản 'lỗi rồi chậm ngay sau' (cách nhau vài giây): lỗi xảy ra TRƯỚC khi request chậm bắt đầu."""
+    write_log(
+        [{"ts": ago(20), "level": "error", "event": "request", "status": 500},
+         {"ts": ago(19), "level": "error", "event": "request", "status": 500},
+         # kết thúc 15s trước, chạy 1,5s -> bắt đầu 16,5s trước: sau 2 lỗi trên
+         {"ts": ago(15), "level": "warning", "event": "slow_request", "status": 200, "latency_ms": 1500},
+         {"ts": ago(13), "level": "warning", "event": "slow_request", "status": 404, "latency_ms": 1500}]
+    )
+
+    summary = run(tools.get_recent_logs(tools.GetRecentLogsArgs(minutes=10)))["summary"]
+
+    assert summary["errors_5xx"] == 2
+    assert summary["slow_by_status"] == {"200": 1, "404": 1}
+    assert summary["errors_5xx_during_slow_requests"] == 0
+    assert summary["errors_time"] and summary["slow_time"]
+    assert "KHÔNG cho thấy lỗi gây ra chậm" in summary["slow_cause_hint"]
+
+
+def test_slow_cause_hint_rules():
+    assert tools.slow_cause_hint(slow_count=0, error_count=5, errors_during_slow=0) is None
+    assert "cùng lúc" in tools.slow_cause_hint(slow_count=3, error_count=5, errors_during_slow=2)
+    assert "KHÔNG cho thấy" in tools.slow_cause_hint(slow_count=3, error_count=5, errors_during_slow=0)
+    assert "không ghi nguyên nhân" in tools.slow_cause_hint(slow_count=3, error_count=0, errors_during_slow=0)
+
+
+def test_get_recent_logs_error_between_two_slow_waves_is_not_counted():
+    """2 đợt chậm cách xa nhau, lỗi nằm GIỮA: không request chậm nào đang chạy lúc lỗi -> 0."""
+    write_log(
+        [{"ts": ago(300), "level": "warning", "event": "slow_request", "status": 200, "latency_ms": 1500},
+         {"ts": ago(100), "level": "error", "event": "request", "status": 500, "latency_ms": 5},
+         {"ts": ago(10), "level": "warning", "event": "slow_request", "status": 200, "latency_ms": 1500}]
+    )
+
+    summary = run(tools.get_recent_logs(tools.GetRecentLogsArgs(minutes=10)))["summary"]
+
+    assert summary["errors_5xx_during_slow_requests"] == 0
+
+
+def test_get_recent_logs_errors_during_slowness_are_counted():
+    """Lỗi xảy ra trong lúc 1 request chậm đang chạy, hoặc chính request lỗi bị chậm -> được tính."""
+    write_log(
+        # request chậm chạy trong khoảng [16,5s; 15s] trước -> lỗi lúc 16s trước nằm trong đó
+        [{"ts": ago(16), "level": "error", "event": "request", "status": 500, "latency_ms": 5},
+         {"ts": ago(15), "level": "warning", "event": "slow_request", "status": 200, "latency_ms": 1500},
+         # vừa lỗi vừa chậm: target ghi là event "request" level error, không phải slow_request
+         {"ts": ago(5), "level": "error", "event": "request", "status": 500, "latency_ms": 1500}]
+    )
+
+    summary = run(tools.get_recent_logs(tools.GetRecentLogsArgs(minutes=10)))["summary"]
+
+    assert summary["slow_requests_over_1s"] == 2  # tính cả request 500 chậm
+    assert summary["slow_by_status"] == {"200": 1, "500": 1}
+    assert summary["errors_5xx_during_slow_requests"] == 2
+
+
+def test_get_recent_logs_clamps_lines_and_minutes():
+    """Model xin 100 dòng -> bị kẹp về tối đa 30 (bảo vệ context 4096 token); minutes kẹp 1..60."""
     assert tools.GetRecentLogsArgs(lines=100).lines == tools.MAX_LOG_LINES
     assert tools.GetRecentLogsArgs(lines=0).lines == 1
+    assert tools.GetRecentLogsArgs(minutes=1000).minutes == tools.MAX_WINDOW_MINUTES
+    assert tools.GetRecentLogsArgs(minutes=0).minutes == 1
+    assert tools.GetRecentLogsArgs().minutes is None
 
 
 def test_get_recent_logs_missing_file(monkeypatch, tmp_path):

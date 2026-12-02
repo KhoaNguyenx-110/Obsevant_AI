@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "label": "v2",
+    "time": "2026-12-02T10:21:33",
+    "git_commit": "19a75b4",
+    "question": "Vì sao hệ thống chậm?",
+    "repeat": 5
+  },
+  "runs": [
+    {
+      "attempt": 1,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2535,
+      "completion_tokens": 144,
+      "latency_seconds": 32.662,
+      "answer": "Hệ thống chậm do 20 request GET đến path /products có độ trễ lên đến 1.5 giây, xảy ra từ 03:10:05 đến 03:19:05. Log không cho thấy lỗi 5xx nào xảy ra trong lúc đó, nên chưa rõ nguyên nhân gây chậm. Lỗi 5xx (như DatabaseError) xảy ra ở thời điểm khác, không liên quan đến tình trạng chậm hiện tại."
+    },
+    {
+      "attempt": 2,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2535,
+      "completion_tokens": 167,
+      "latency_seconds": 31.915,
+      "answer": "Hệ thống chậm do 20 request GET đến /products có độ trễ lên đến 1.5 giây, xảy ra từ 03:10:05 đến 03:19:05.  \nLog không cho thấy lỗi 5xx nào xảy ra trong lúc request chậm, nên chưa rõ nguyên nhân gây chậm.  \nLỗi 5xx (DatabaseError: connection pool exhausted) xảy ra riêng biệt vào khoảng 03:15:30–03:18:59.  \nKhông có nguyên nhân được xác định rõ từ log."
+    },
+    {
+      "attempt": 3,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2535,
+      "completion_tokens": 124,
+      "latency_seconds": 25.116,
+      "answer": "Hệ thống chậm do 16 yêu cầu GET đến path /products mất hơn 1 giây, xảy ra từ thời điểm 03:12:35 đến 03:19:05. Log không cho thấy lỗi 5xx nào xảy ra trong lúc request chậm. Nguyên nhân chậm chưa rõ, không liên quan đến lỗi kết nối cơ sở dữ liệu."
+    },
+    {
+      "attempt": 4,
+      "mentions_db": false,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2535,
+      "completion_tokens": 149,
+      "latency_seconds": 28.89,
+      "answer": "Hệ thống chậm do 16 yêu cầu GET đến /products bị chậm hơn 1 giây, chủ yếu vào thời gian 03:12:35–03:19:05. Log không cho thấy lỗi 5xx xảy ra trong lúc yêu cầu chậm, nên không xác định nguyên nhân chính xác. Lỗi 5xx (35 lần) xảy ra riêng biệt vào khoảng 03:15:30–03:18:59."
+    },
+    {
+      "attempt": 5,
+      "mentions_db": false,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2535,
+      "completion_tokens": 151,
+      "latency_seconds": 29.235,
+      "answer": "Hệ thống chậm do 16 request GET tại path /products mất hơn 1 giây, chủ yếu vào khoảng thời gian 03:12:35 đến 03:19:05. Log không cho thấy lỗi 5xx xảy ra trong lúc request chậm, nên chưa rõ nguyên nhân gây chậm. Lỗi 5xx (35 lần) xảy ra riêng biệt vào khoảng thời gian 03:15:30–03:18:59."
+    }
+  ]
+}

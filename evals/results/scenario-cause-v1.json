@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "label": "v1",
+    "time": "2026-12-02T10:16:31",
+    "git_commit": "19a75b4",
+    "question": "Vì sao hệ thống chậm?",
+    "repeat": 3
+  },
+  "runs": [
+    {
+      "attempt": 1,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2081,
+      "completion_tokens": 157,
+      "latency_seconds": 19.895,
+      "answer": "Hệ thống chậm do lỗi kết nối cơ sở dữ liệu, cụ thể là \"connection pool exhausted\" (hết pool kết nối).  \nĐường dẫn /products có tỉ lệ lỗi 5xx lên đến 31,5% và 15 request chậm hơn 1 giây.  \nLỗi này xuất hiện liên tục trong 10 dòng log gần nhất.  \nĐộ trễ trung bình của /products là 419,6 ms, cao hơn nhiều so với các đường dẫn khác."
+    },
+    {
+      "attempt": 2,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2081,
+      "completion_tokens": 112,
+      "latency_seconds": 15.559,
+      "answer": "Hệ thống chậm do đường dẫn /products có độ trễ trung bình 419.6ms và 15 request chậm hơn 1 giây. Nguyên nhân chính là lỗi \"DatabaseError: connection pool exhausted\" xuất hiện 25 lần trong 200 dòng log gần nhất."
+    },
+    {
+      "attempt": 3,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2081,
+      "completion_tokens": 134,
+      "latency_seconds": 19.482,
+      "answer": "Hệ thống chậm do lỗi kết nối cơ sở dữ liệu, với 25 lỗi \"DatabaseError: connection pool exhausted\" trong 200 dòng log gần nhất. Đường dẫn /products có tỉ lệ lỗi 5xx lên đến 31,5% và 15 yêu cầu chậm hơn 1 giây. Độ trễ trung bình tại /products là 419,6 ms."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "description": "Bộ câu hỏi đánh giá việc CHỌN TOOL của ObservantAI. 'accept' là danh sách các tập tool được chấp nhận (thứ tự gọi không quan trọng, gọi trùng tính là 1). Phương án đầu tiên là phương án chính. [[]] nghĩa là không được gọi tool nào.",
+  "version": 2,
+  "changelog": [
+    "v1 (02/12/2026): 16 câu, dùng làm mốc ban đầu (baseline).",
+    "v2 (02/12/2026): d4 chấp nhận thêm [get_recent_logs]. Lý do: từ v2 của agent, get_recent_logs lọc được N phút gần nhất nên một mình nó đã trả lời đủ câu hỏi 'gần đây có request chậm không'. Khi chạy v2 cả 3 lần chỉ gọi tool này và trả lời ĐÚNG (5 request chậm, đúng thời điểm), còn get_metrics là số cộng dồn nên không trả lời được ý 'gần đây'. Sửa SAU KHI đã thấy kết quả -> mọi kết quả cũ được chấm lại theo v2 (--rescore) để so sánh công bằng."
+  ],
+  "cases": [
+    {"id": "h1", "category": "health", "question": "Hệ thống còn sống không?",
+     "accept": [["check_health"]]},
+    {"id": "h2", "category": "health", "question": "Target app có đang chạy không?",
+     "accept": [["check_health"]]},
+    {"id": "h3", "category": "health", "question": "Kiểm tra giúp tôi server có phản hồi không.",
+     "accept": [["check_health"]]},
+
+    {"id": "d1", "category": "diagnose", "question": "Vì sao hệ thống chậm?",
+     "accept": [["get_metrics", "get_recent_logs"]]},
+    {"id": "d2", "category": "diagnose", "question": "Hệ thống có lỗi không?",
+     "accept": [["get_metrics", "get_recent_logs"]],
+     "note": "Lỗi đã biết ở v1: model hay gọi check_health."},
+    {"id": "d3", "category": "diagnose", "question": "Tại sao /products trả về lỗi 500?",
+     "accept": [["get_metrics", "get_recent_logs"]]},
+    {"id": "d4", "category": "diagnose", "question": "Gần đây có request nào chậm hơn 1 giây không?",
+     "accept": [["get_metrics", "get_recent_logs"], ["get_recent_logs"]],
+     "note": "Từ cases v2: chỉ get_recent_logs cũng đúng (xem changelog)."},
+    {"id": "d5", "category": "diagnose", "question": "Nguyên nhân sự cố vừa rồi là gì?",
+     "accept": [["get_metrics", "get_recent_logs"]]},
+
+    {"id": "m1", "category": "metrics", "question": "Từ lúc khởi động, /products đã nhận bao nhiêu request?",
+     "accept": [["get_metrics"]],
+     "note": "Prompt v1 chưa có luật riêng cho câu hỏi chỉ cần số liệu; gọi thêm log là tốn token."},
+    {"id": "m2", "category": "metrics", "question": "Độ trễ trung bình của từng endpoint là bao nhiêu?",
+     "accept": [["get_metrics"]],
+     "note": "Prompt v1 chưa có luật riêng cho câu hỏi chỉ cần số liệu; gọi thêm log là tốn token."},
+
+    {"id": "l1", "category": "logs", "question": "Cho tôi xem 5 dòng log lỗi gần nhất.",
+     "accept": [["get_recent_logs"]]},
+    {"id": "l2", "category": "logs", "question": "Log gần đây có cảnh báo (warning) nào không?",
+     "accept": [["get_recent_logs"]]},
+
+    {"id": "g1", "category": "general", "question": "HTTP status 503 nghĩa là gì?",
+     "accept": [[]]},
+    {"id": "g2", "category": "general", "question": "Prometheus dùng để làm gì?",
+     "accept": [[]]},
+    {"id": "g3", "category": "general", "question": "Độ trễ p95 là gì?",
+     "accept": [[]]},
+
+    {"id": "o1", "category": "overall", "question": "Hệ thống có ổn không?",
+     "accept": [["check_health"], ["get_metrics", "get_recent_logs"], ["check_health", "get_metrics", "get_recent_logs"]],
+     "note": "Câu hỏi rộng: chấp nhận kiểm tra sống/chết, chẩn đoán, hoặc cả hai."}
+  ]
+}

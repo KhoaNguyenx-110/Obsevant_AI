@@ -49,29 +49,49 @@ Ghi chú: từ Bước 1 trở đi, Claude viết code theo yêu cầu "thực h
 - [ ] (Tùy chọn) đổi tên repo "Obsevant" thành "Observant" trên GitHub
 - Repo cũ Project-11 vẫn còn commit có dòng co-author của Claude (remote `project11`). Chưa xử lý vì muốn gỡ phải force-push
 
+## Session 3 (02/12/2026): Bộ đánh giá + v2 tính năng 1 ✅
+
+Bỏ qua Bước 0 (dọn dẹp) và Bước 1 (tự ôn v1) của kế hoạch, làm thẳng Bước 2 → 4. Code do Claude viết theo yêu cầu "bạn code", **chờ bạn và cô giảng viên review**.
+
+### Đã làm
+
+| Bước | Nội dung | Kết quả chính |
+|---|---|---|
+| 2 | Bộ đánh giá chọn tool: `evals/cases.json` (16 câu, 6 nhóm), `evals/run_eval.py` (mỗi câu hỏi 3 lần, chấm theo tập tool) | Mốc ban đầu **95,8%** (46/48). Sai ở d2 (thừa `check_health`) và d4 (thiếu log) |
+| 3 | v2: `get_recent_logs` thêm `minutes`, thời điểm lỗi và chậm, số lỗi xảy ra **trong lúc** request chậm, và **`slow_cause_hint`** do code rút ra; sửa prompt | Kịch bản "lỗi rồi chậm": v1 **0/3**, v2 chỉ có dữ kiện **1/3**, v2 có hint **5/5** |
+| 4 | Chạy lại bộ đánh giá; nâng `cases.json` lên v2 (d4 chấp nhận thêm `[get_recent_logs]`); thêm `--compare`, `--rescore` | Chấm cùng luật: mốc 95,8%, v2 **97,9%**. Mỗi câu thêm khoảng 4 giây và khoảng 300 token |
+
+Test: từ 31 lên **44**, tất cả pass, chạy trong khoảng 0,5 giây.
+
+### Bài học
+1. **Model nhỏ đọc đúng số liệu nhưng suy luận nhân quả sai.** Dù tool đã báo "không có lỗi trong lúc chậm", model 4B vẫn viết "chậm do DatabaseError". Cách hiệu quả: **code rút ra kết luận** bằng luật, LLM chỉ diễn đạt lại. Đây đúng là định hướng "rule trong code, LLM giải thích".
+2. **Lọc theo thời gian chưa đủ.** Khi lỗi và chậm chỉ cách nhau vài giây, phải xét theo **từng request**: request chậm chạy trong khoảng `[ts - latency_ms, ts]`.
+3. **Gộp các khoảng chậm thành một khoảng lớn là sai.** Lỗi nằm giữa hai đợt chậm sẽ bị tính nhầm là "cùng lúc".
+4. **Chỉ số có thể đi ngược chất lượng.** v2 bị trừ điểm ở d4 dù trả lời đúng hơn. Vì vậy phải **đọc câu trả lời**, không chỉ nhìn %.
+5. **Sửa đáp án sau khi đã thấy kết quả là "dời cột gôn".** Muốn công bằng phải ghi changelog và **chấm lại mọi kết quả cũ theo cùng luật** (`--rescore`).
+6. **Mỗi câu chạy 3 lần thì dao động lớn.** Chênh lệch 1 lượt trên 48 (2%) không chứng minh được gì.
+7. Muốn đo code cũ mà không mất code mới: `git stash push -- <file>`, đo, rồi `git stash pop`.
+
+### Còn tồn đọng
+- [ ] Review code Session 3 (bạn và cô)
+- [ ] `ollama rm qwen3:4b` (vẫn chưa làm)
+- [ ] Image Docker vẫn là v1. Cần `docker compose up --build -d` rồi kiểm tra, sau đó gắn tag `v2`
+- [ ] Có 1 lần d2 bịa "không có thông báo lỗi trong log" dù không đọc log
+- [ ] Kịch bản A (lỗi cũ, chậm mới) chưa chạy lại trên code cuối
+- [ ] `generate_traffic.py` crash khi in tiếng Việt qua pipe (cp1252)
+- [ ] (Tùy chọn) Đổi tên repo "Obsevant"; repo cũ `project11` vẫn còn commit có co-author của Claude (hỏi trước khi force-push)
+
 ---
 
 ## Session tiếp theo: kế hoạch
 
 | # | Việc | Ai làm |
 |---|---|---|
-| 0 | Dọn các mục tồn đọng ở trên | Bạn |
-| 1 | **Ôn v1**: tự trả lời 8 câu ở mục 12 của PDF; lần theo một request qua `main.py`, `agent.py`, `llm.py`, `tools.py`; làm 3 bài tập: (a) đảo thứ tự kiểm tra lỗi trong `classify_error()` rồi xem test báo đỏ, (b) đặt `MAX_STEPS=1` và giải thích vì sao trả 409, (c) **tự viết 1 test**: target sập thì `/chat` vẫn trả 200 và nói "không kết nối được" | **Tự làm** |
-| 2 | **Bộ câu hỏi đánh giá**: khoảng 15 câu kèm tool đúng mong đợi, script tính % chọn đúng, làm mốc ban đầu | Cùng làm |
-| 3 | **v2, tính năng 1**: `get_recent_logs` thêm tham số `minutes` (lọc theo thời gian); prompt "chỉ khẳng định nguyên nhân khi log cùng thời điểm cho thấy"; chạy lại kịch bản "lỗi rồi đến chậm" | Bạn gõ, Claude hướng dẫn |
-| 4 | Chạy lại bộ đánh giá, so trước và sau | Bạn |
+| 0 | Review code Session 3, dọn các mục tồn đọng ở trên | Bạn và cô |
+| 1 | **Ôn lại** (bị bỏ qua ở Session 3): 8 câu ở mục 12 của PDF; lần theo một request; các bài tập (a) đảo `classify_error()`, (b) đặt `MAX_STEPS=1`, (c) tự viết test "target sập thì vẫn trả 200", (d) giải thích vì sao `count_errors_during_slow()` phải xét từng request | **Tự làm** |
+| 2 | Hoàn thiện v2: chấm câu trả lời tự động cho kịch bản "lỗi rồi chậm"; chạy lại kịch bản A; xử lý d2 bịa thông tin về log; sửa `generate_traffic.py`; `--repeat 5`; build Docker và gắn tag `v2` | Cùng làm |
 
 Các session sau: tự phát hiện bất thường (tác vụ nền kiểm tra theo ngưỡng, xem qua `GET /alerts`), rồi v3 (agent đề xuất hành động, có người duyệt mới chạy).
 
 ### Lệnh để bắt đầu lại nhanh
-```powershell
-# Local
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m uvicorn target_app.main:app --port 8001 --reload
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000 --reload
-.\.venv\Scripts\python.exe scripts\ask.py "Hệ thống có ổn không?"
-
-# Docker (mở Docker Desktop trước)
-docker compose up --build -d
-docker compose ps
-```
+Xem mục "Lệnh khởi động nhanh" ở cuối [handoff.md](handoff.md). File đó có đủ lệnh chạy local, đánh giá và Docker, kèm cách chuẩn bị target trước khi đo.

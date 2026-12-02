@@ -10,6 +10,7 @@ thay vì trả dữ liệu thô.
 import json
 import time
 from collections import Counter, defaultdict, deque
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -20,7 +21,8 @@ from app.config import settings
 
 TOOL_HTTP_TIMEOUT_SECONDS = 5.0  # tool không được treo lâu hơn mức này
 MAX_LOG_LINES = 30  # trần cứng số dòng log trả cho LLM
-LOG_WINDOW = 200  # số dòng log cuối dùng để đếm theo level
+LOG_WINDOW = 200  # chỉ đọc 200 dòng log cuối (lọc theo thời gian cũng nằm trong 200 dòng này)
+MAX_WINDOW_MINUTES = 60  # trần của tham số minutes
 SLOW_BUCKET_SECONDS = 1.0  # request > 1s tính là chậm (khớp ngưỡng slow_request của target app)
 
 
@@ -114,12 +116,18 @@ async def get_metrics(args: GetMetricsArgs) -> dict:
 class GetRecentLogsArgs(StrictArgs):
     lines: int = 10
     level: str | None = None  # "info" | "warning" | "error"
+    minutes: int | None = None  # chỉ xét log trong N phút gần nhất; None = cả 200 dòng cuối
 
     @field_validator("lines")
     @classmethod
     def clamp_lines(cls, v: int) -> int:
         # Kẹp thay vì báo lỗi: model nhỏ hay xin 100 dòng; báo lỗi sẽ tốn thêm 1 lượt LLM
         return max(1, min(v, MAX_LOG_LINES))
+
+    @field_validator("minutes")
+    @classmethod
+    def clamp_minutes(cls, v: int | None) -> int | None:
+        return None if v is None else max(1, min(v, MAX_WINDOW_MINUTES))
 
     @field_validator("level")
     @classmethod
@@ -139,6 +147,57 @@ def compact(entry: dict) -> str:
     return f"{hhmmss} {entry.get('level', '?')} {entry.get('event', '?')} {extras}".strip()
 
 
+def parse_ts(entry: dict) -> datetime | None:
+    """'2026-12-02T02:57:39.177+00:00' -> datetime có múi giờ; dòng thiếu/sai ts -> None."""
+    try:
+        ts = datetime.fromisoformat(str(entry.get("ts", "")))
+    except ValueError:
+        return None
+    return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
+
+
+def time_range(items: list[dict]) -> str | None:
+    """Khoảng thời gian (giờ UTC) của các dòng log, vd '02:57:30-02:57:39'. Log ghi theo thứ tự thời gian."""
+    if not items:
+        return None
+    first, last = str(items[0].get("ts", ""))[11:19], str(items[-1].get("ts", ""))[11:19]
+    return first if first == last else f"{first}-{last}"
+
+
+def is_slow(entry: dict) -> bool:
+    """Request chậm >1s. Request 5xx chậm được target ghi là event 'request' level error, nên phải xét cả latency_ms."""
+    return entry.get("event") == "slow_request" or float(entry.get("latency_ms", 0)) >= SLOW_BUCKET_SECONDS * 1000
+
+
+def count_errors_during_slow(errors: list[dict], slow: list[dict]) -> int:
+    """Đếm lỗi 5xx xảy ra TRONG LÚC một request chậm đang chạy.
+
+    Log được ghi lúc request KẾT THÚC, nên request chậm chạy trong [ts - latency_ms, ts].
+    Xét từng request chậm riêng (không gộp thành 1 khoảng lớn): 2 đợt chậm cách xa nhau
+    không làm đợt lỗi nằm giữa bị tính là "cùng lúc".
+    Request vừa lỗi vừa chậm tự nằm trong khoảng của chính nó -> được tính.
+    Bằng 0 -> lỗi và chậm KHÔNG xảy ra cùng lúc -> log không có bằng chứng lỗi gây ra chậm.
+    """
+    intervals = [(ts - timedelta(milliseconds=float(e.get("latency_ms", 0))), ts)
+                 for e in slow if (ts := parse_ts(e))]
+    return sum(
+        1 for e in errors
+        if (ts := parse_ts(e)) and any(start <= ts <= end for start, end in intervals)
+    )
+
+
+def slow_cause_hint(slow_count: int, error_count: int, errors_during_slow: int) -> str | None:
+    """Kết luận do CODE rút ra (luật cố định), để model nhỏ không tự suy diễn sai tương quan thành nguyên nhân."""
+    if slow_count == 0:
+        return None
+    if errors_during_slow > 0:
+        return f"Có {errors_during_slow} lỗi 5xx xảy ra trong lúc request chậm: lỗi và chậm xảy ra cùng lúc."
+    if error_count > 0:
+        return ("Không có lỗi 5xx nào xảy ra trong lúc request chậm: log KHÔNG cho thấy lỗi gây ra chậm. "
+                "Lỗi 5xx là sự cố riêng, xảy ra vào lúc khác.")
+    return "Không có lỗi 5xx: log không ghi nguyên nhân gây chậm."
+
+
 async def get_recent_logs(args: GetRecentLogsArgs) -> dict:
     log_path = Path(settings.target_log_path)
     if not log_path.exists():
@@ -154,14 +213,28 @@ async def get_recent_logs(args: GetRecentLogsArgs) -> dict:
         except json.JSONDecodeError:
             continue  # bỏ qua dòng hỏng
 
-    # Tóm tắt "gần đây" từ log: khác get_metrics (cộng dồn từ lúc khởi động)
+    now = datetime.now(timezone.utc)
+    if args.minutes is not None:
+        # Lọc theo thời gian: sự cố cũ không lẫn vào chẩn đoán hiện tại
+        since = now - timedelta(minutes=args.minutes)
+        entries = [e for e in entries if (ts := parse_ts(e)) and ts >= since]
+
+    # Tóm tắt từ log: khác get_metrics (cộng dồn từ lúc khởi động)
     requests = [e for e in entries if e.get("event") in {"request", "slow_request"}]
+    errors = [e for e in requests if int(e.get("status", 0)) >= 500]
+    slow = [e for e in requests if is_slow(e)]
     error_messages = Counter(e["error"] for e in entries if e.get("event") == "request_failed" and "error" in e)
+    errors_during_slow = count_errors_during_slow(errors, slow)
     summary = {
         "requests": len(requests),
-        "errors_5xx": sum(1 for e in requests if int(e.get("status", 0)) >= 500),
-        "slow_requests_over_1s": sum(1 for e in entries if e.get("event") == "slow_request"),
+        "errors_5xx": len(errors),
+        "errors_time": time_range(errors),
         "top_errors": dict(error_messages.most_common(3)),
+        "slow_requests_over_1s": len(slow),
+        "slow_time": time_range(slow),
+        "slow_by_status": dict(Counter(str(e.get("status", "?")) for e in slow)),
+        "errors_5xx_during_slow_requests": errors_during_slow,
+        "slow_cause_hint": slow_cause_hint(len(slow), len(errors), errors_during_slow),
         "level_counts": dict(Counter(e.get("level", "?") for e in entries)),
     }
 
@@ -169,7 +242,9 @@ async def get_recent_logs(args: GetRecentLogsArgs) -> dict:
     selected = matched[-args.lines:]
     return {
         "available": True,
-        f"summary_last_{LOG_WINDOW}_lines": summary,
+        "now_utc": now.strftime("%H:%M:%S"),  # mọi giờ trong output đều là UTC
+        "window": f"{args.minutes} phút gần nhất" if args.minutes else f"{LOG_WINDOW} dòng log cuối",
+        "summary": summary,
         "filter_level": args.level,
         "returned": len(selected),
         "lines": [compact(e) for e in selected],
@@ -218,13 +293,18 @@ TOOL_SCHEMAS = [
         "function": {
             "name": "get_recent_logs",
             "description": (
-                "Đọc log gần đây của target app: tóm tắt (số request, lỗi 5xx, request chậm >1s, "
-                "thông báo lỗi hay gặp nhất) + các dòng log cuối. Dùng để tìm NGUYÊN NHÂN lỗi hoặc chậm."
+                "Đọc log gần đây của target app: tóm tắt (số request, lỗi 5xx và thời điểm, request chậm >1s "
+                "và thời điểm, số lỗi xảy ra trong lúc đang chậm, thông báo lỗi hay gặp nhất) + các dòng log cuối. "
+                "Dùng để tìm NGUYÊN NHÂN lỗi hoặc chậm."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "lines": {"type": "integer", "description": "Số dòng, mặc định 10, tối đa 30."},
+                    "minutes": {
+                        "type": "integer",
+                        "description": "Chỉ xét log trong N phút gần nhất (1-60). Dùng 10 khi chẩn đoán sự cố hiện tại.",
+                    },
                     "level": {
                         "type": "string",
                         "enum": ["info", "warning", "error"],

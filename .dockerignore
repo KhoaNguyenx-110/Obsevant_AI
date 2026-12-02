@@ -15,4 +15,5 @@ logs/
 tests/
 docs/
 scripts/
+evals/
 hello_llm.py

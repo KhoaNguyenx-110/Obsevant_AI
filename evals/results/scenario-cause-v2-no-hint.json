@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "label": "v2",
+    "time": "2026-12-02T10:18:06",
+    "git_commit": "19a75b4",
+    "question": "Vì sao hệ thống chậm?",
+    "repeat": 3
+  },
+  "runs": [
+    {
+      "attempt": 1,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2438,
+      "completion_tokens": 145,
+      "latency_seconds": 26.99,
+      "answer": "Hệ thống chậm do lỗi kết nối cơ sở dữ liệu (DatabaseError: connection pool exhausted) xảy ra trong 10 phút gần đây, gây ra 24 lỗi 5xx.  \nTuy nhiên, không có lỗi 5xx xảy ra trong khi các request chậm hơn 1 giây.  \nLỗi này không phải nguyên nhân trực tiếp gây chậm, nhưng làm tăng tải và ảnh hưởng đến hiệu suất.  \nCần kiểm tra và mở rộng connection pool cơ sở dữ liệu."
+    },
+    {
+      "attempt": 2,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2438,
+      "completion_tokens": 146,
+      "latency_seconds": 22.39,
+      "answer": "Hệ thống chậm do 16 yêu cầu GET đến /products bị chậm hơn 1 giây, với độ trễ lên tới 1514ms. Lỗi 5xx xảy ra trong khoảng thời gian 03:15:30–03:16:46, nhưng không xảy ra trong khi các yêu cầu chậm. Nguyên nhân chính là lỗi \"DatabaseError: connection pool exhausted\" (24 lần), không liên quan trực tiếp đến chậm."
+    },
+    {
+      "attempt": 3,
+      "mentions_db": true,
+      "status": 200,
+      "tools_called": [
+        "get_metrics",
+        "get_recent_logs"
+      ],
+      "steps": 2,
+      "prompt_tokens": 2438,
+      "completion_tokens": 149,
+      "latency_seconds": 24.339,
+      "answer": "Hệ thống chậm do các yêu cầu đến đường dẫn /products có độ trễ trung bình 368ms và 19 yêu cầu chậm hơn 1 giây. Log cho thấy lỗi \"DatabaseError: connection pool exhausted\" xảy ra 24 lần trong khoảng thời gian 03:15:30-03:16:46, nhưng không có lỗi 5xx trong khi hệ thống chậm. Nguyên nhân chính là thiếu tài nguyên kết nối cơ sở dữ liệu."
+    }
+  ]
+}

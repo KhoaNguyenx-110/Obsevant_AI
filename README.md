@@ -143,7 +143,7 @@ Các loại sự cố khác: `POST /chaos/latency {"seconds": 1.5}` làm hệ th
 |---|---|
 | `check_health` | `reachable`, `status_code`, `latency_ms` của target |
 | `get_metrics` | **Tóm tắt** theo path: số request, theo status, % lỗi 5xx, độ trễ trung bình, số request chậm hơn 1 giây. Số liệu cộng dồn từ lúc target khởi động |
-| `get_recent_logs` | Tóm tắt 200 dòng log gần nhất (request, lỗi 5xx, request chậm, lỗi hay gặp nhất) và tối đa 30 dòng log viết gọn |
+| `get_recent_logs` | Tóm tắt 200 dòng log gần nhất, hoặc chỉ N phút gần nhất nếu truyền `minutes` (tối đa 60). Gồm: số request; lỗi 5xx kèm thời điểm; request chậm kèm thời điểm và status; số lỗi xảy ra **trong lúc** một request chậm đang chạy; kết luận `slow_cause_hint` do code rút ra; lỗi hay gặp nhất. Kèm tối đa 30 dòng log viết gọn |
 
 Output của tool được cố tình viết **gọn**, vì context của model chỉ có 4096 token.
 
@@ -168,7 +168,7 @@ Chi phí là **giả lập**: $0.001 cho mỗi 1.000 token vào, $0.002 cho mỗ
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-# 31 passed in ~0.4s
+# 44 passed in ~0.5s
 ```
 
 Test thay LLM bằng **LLM giả** và thay target bằng **HTTP giả**, nên chạy nhanh, cho kết quả giống nhau mỗi lần, và không cần Ollama. `tests/conftest.py` còn trỏ `LLM_BASE_URL` tới một cổng không tồn tại: test nào lỡ gọi LLM thật sẽ thất bại ngay.
@@ -177,6 +177,72 @@ Các test quan trọng:
 - `test_max_steps_is_hard_limit`: LLM giả cứ đòi gọi tool mãi. Agent phải dừng đúng sau `MAX_STEPS` lượt và trả 409.
 - `test_llm_errors_are_mapped`: các lỗi timeout, mất kết nối và lỗi API phải ra đúng 504, 503, 502.
 - `test_failed_request_still_counts_tokens_and_tools`: request lỗi vẫn được tính token và chi phí.
+
+### Đánh giá chọn tool (với LLM thật)
+
+pytest chỉ kiểm tra code. Còn model có **chọn đúng tool** hay không thì phải đo bằng LLM thật. `evals/cases.json` có 16 câu hỏi chia thành 6 nhóm, mỗi câu kèm tập tool được chấp nhận. `evals/run_eval.py` gửi từng câu tới `POST /chat`, so `tools_called` với tập đúng (không xét thứ tự, gọi trùng tính là 1), rồi tính % đúng.
+
+```powershell
+# Cần chạy sẵn Ollama, target app và agent
+.\.venv\Scripts\python.exe evals\run_eval.py --label baseline     # 16 câu x 3 lần, ~8 phút
+.\.venv\Scripts\python.exe evals\run_eval.py --repeat 1 --only d2,d4  # thử nhanh vài câu
+```
+
+Mỗi câu được hỏi 3 lần, vì LLM không tất định. Kết quả lưu ở `evals/results/<label>.json` kèm tên model, commit git và câu trả lời, để so sánh trước và sau mỗi lần sửa prompt hoặc tool.
+
+**Mốc ban đầu (v1, commit `19a75b4`):** 46/48 = **95,8%**. Có 2 lượt sai, cùng thuộc nhóm `diagnose` (13/15):
+
+| Câu | Kết quả | Kiểu sai |
+|---|---|---|
+| d2 "Hệ thống có lỗi không?" | 2/3 | Thừa `check_health` |
+| d4 "Gần đây có request nào chậm hơn 1 giây không?" | 2/3 | Thiếu `get_recent_logs` |
+
+Mốc này chỉ đo việc **chọn tool**, chưa đo câu trả lời có nêu **đúng nguyên nhân** hay không.
+
+### Kịch bản "lỗi rồi chậm" (nhầm tương quan thành nguyên nhân)
+
+`evals/scenario_cause.py` dựng sự cố trên target app theo thứ tự: bật lỗi 50% và gửi 20 request, tắt lỗi, bật độ trễ 1,5 giây và gửi 4 request, rồi tắt sự cố. Sau đó script hỏi agent "Vì sao hệ thống chậm?". Đáp án đúng: request chậm đều trả 200, và **không có lỗi nào xảy ra trong lúc đang chậm**, nên log không cho thấy lỗi gây ra chậm.
+
+```powershell
+.\.venv\Scripts\python.exe evals\scenario_cause.py --label v2 --repeat 5
+```
+
+Kết quả do người đọc và chấm. Cột "nhắc DB" của script chỉ là gợi ý, vì câu trả lời đúng vẫn có thể nhắc tới DatabaseError để nói rằng nó *không* phải nguyên nhân.
+
+| Phiên bản | Đúng | Prompt token TB | Thời gian TB |
+|---|---|---|---|
+| v1 | 0/3 (cả 3 lần đều đổ cho DatabaseError) | 2.081 | 18,3 giây |
+| v2, chỉ thêm dữ kiện thời gian | 1/3 (đọc đúng dữ kiện nhưng vẫn tự kết luận do DB) | 2.438 | 24,6 giây |
+| v2, thêm `slow_cause_hint` | **5/5** | 2.535 | 29,6 giây |
+
+Bài học: model 4B đọc đúng con số, nhưng **không tự suy luận** được "không trùng thời điểm thì không phải nguyên nhân". Cách hiệu quả là để **code rút ra kết luận** bằng luật cố định, còn LLM chỉ diễn đạt lại.
+
+### So sánh chọn tool: v2 và mốc ban đầu
+
+Lệnh `run_eval.py --label v2 --compare baseline`, chuẩn bị target giống lúc chạy mốc. Kết quả 44/48 = **91,7%**, thấp hơn mốc 95,8% (-4,1%). Thời gian TB tăng từ 9,9 lên 13,9 giây; prompt token TB tăng từ 1.574 lên 1.880.
+
+| Câu | Mốc | v2 | Ghi chú |
+|---|---|---|---|
+| d4 "Gần đây có request nào chậm hơn 1 giây không?" | 2/3 | 0/3 | v2 chỉ gọi `get_recent_logs`. Câu trả lời lại **tốt hơn**: đếm đúng 5 request chậm, nêu đúng thời điểm, không đổ lỗi sai. Ở mốc, 2/3 lần trả lời "10 request chậm, nguyên nhân DatabaseError" (sai) |
+| d2 "Hệ thống có lỗi không?" | 2/3 | 2/3 | Lần sai ở v2 gọi `check_health` + `get_metrics`, rồi viết "không có thông báo lỗi cụ thể trong log" dù **không hề đọc log** |
+
+Từ đây thấy được giới hạn của chỉ số: d4 đang yêu cầu cả 2 tool, trong khi ở v2 chỉ riêng `get_recent_logs` (lọc 10 phút) đã trả lời đúng câu hỏi "gần đây". Điểm chọn tool giảm, nhưng chất lượng câu trả lời tăng.
+
+**Bộ câu hỏi v2.** `cases.json` được nâng lên `version: 2`: d4 chấp nhận thêm `[get_recent_logs]` (lý do ghi trong `changelog`). Vì đáp án được sửa **sau khi** đã thấy kết quả, cả hai kết quả cũ đều được **chấm lại theo cùng luật mới** bằng `--rescore`. Lệnh này không gọi LLM và giữ nguyên file gốc.
+
+```powershell
+.\.venv\Scripts\python.exe evals\run_eval.py --rescore baseline                           # -> baseline-cases-v2.json
+.\.venv\Scripts\python.exe evals\run_eval.py --rescore v2 --compare baseline-cases-v2     # -> v2-cases-v2.json
+```
+
+| Chấm theo cases v2 | Mốc (v1) | Agent v2 |
+|---|---|---|
+| Tổng | 46/48 = 95,8% | 47/48 = **97,9%** |
+| `diagnose` | 13/15 | 14/15 |
+| d4 | 2/3 | 3/3 |
+| d2 | 2/3 | 2/3 |
+
+Luật mới **không làm tăng điểm của mốc**: ở mốc, chưa lần nào d4 chỉ gọi `get_recent_logs`, nên phép so sánh vẫn công bằng. Tuy vậy, +2,1% chỉ tương ứng **1 lượt trên 48**, nằm trong mức dao động ngẫu nhiên khi mỗi câu chạy 3 lần. Kết luận đúng là: v2 **không làm xấu đi** việc chọn tool, còn cải thiện thật nằm ở **chất lượng câu trả lời** (kịch bản "lỗi rồi chậm" từ 0/3 lên 5/5). Cái giá phải trả là thêm khoảng 4 giây và khoảng 300 prompt token cho mỗi câu.
 
 ## Cấu hình (`.env`)
 
@@ -216,7 +282,7 @@ Lượt gọi đầu tiên sau khi model được giải phóng (cold start) ch�
 ## Giới hạn hiện tại (chưa giải quyết ở v1)
 
 - **Không có xác thực hay giới hạn tần suất (rate limit).** Chỉ chạy trên máy cá nhân, cổng chỉ mở ở `127.0.0.1`, **không đưa ra Internet**.
-- **Chưa phân biệt theo thời gian.** Tóm tắt log dựa trên 200 dòng cuối, nên agent có thể **gán nhầm nguyên nhân**. Ví dụ: hỏi "vì sao chậm?" ngay sau một đợt lỗi database, agent đổ lỗi cho database dù độ chậm đến từ nguyên nhân khác.
+- ~~Chưa phân biệt theo thời gian~~ (đã xử lý ở v2 cho câu hỏi về **chậm**, xem kịch bản "lỗi rồi chậm"). Còn lại: lọc theo thời gian chỉ áp dụng trong 200 dòng log cuối. `get_metrics` vẫn cộng dồn từ lúc khởi động. Giờ trong output là giờ **UTC**.
 - **Model nhỏ (4B) đôi khi chọn sai tool.** Ví dụ câu "Hệ thống có lỗi không?" lại gọi `check_health` thay vì `get_metrics`. Câu trả lời đôi khi dài hơn yêu cầu.
 - **Metrics nằm trong bộ nhớ.** Restart là mất hết, vì chưa có Prometheus server lưu lịch sử.
 - Chi phí trong `/metrics` là **mô phỏng**, không phải giá thật.
